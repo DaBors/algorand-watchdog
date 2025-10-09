@@ -8,6 +8,7 @@ import (
 	"fmt"
 	"io"
 	"net/http"
+	"os"
 	"time"
 )
 
@@ -65,8 +66,7 @@ func getRequestWithRetry(ctx context.Context, path string) ([]byte, error) {
 			}
 		}
 
-		node := "https://testnet-idx.4160.nodely.dev"
-		req, err := http.NewRequestWithContext(ctx, "GET", node+path, nil)
+		req, err := http.NewRequestWithContext(ctx, "GET", os.Getenv("NODE_URL")+path, nil)
 		if err != nil {
 			lastErr = err
 			continue

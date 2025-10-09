@@ -2,19 +2,34 @@ package main
 
 import (
 	"context"
+	"fmt"
+	"log"
+	"os"
 	"os/signal"
 	"syscall"
 
+	"github.com/joho/godotenv"
 	"github.com/labstack/echo/v4"
 )
 
 func main() {
+	err := godotenv.Load()
+	if err != nil {
+		log.Fatalf("Error loading .env file: %v", err)
+	}
+
+	nodeUrl := os.Getenv("NODE_URL")
+	if nodeUrl == "" {
+		log.Fatalf("NODE_URL is not set")
+	}
+
 	ctx, cancel := signal.NotifyContext(context.Background(), syscall.SIGINT, syscall.SIGTERM)
 	defer cancel()
 
 	e := echo.New()
 	go func() {
-		e.Logger.Fatal(e.Start(":8080"))
+
+		e.Logger.Fatal(e.Start(fmt.Sprintf(":%s", os.Getenv("PORT"))))
 	}()
 
 	<-ctx.Done()
