@@ -6,10 +6,16 @@ import (
 	"log"
 	"os"
 	"os/signal"
+	"sync"
 	"syscall"
 
 	"github.com/joho/godotenv"
 	"github.com/labstack/echo/v4"
+)
+
+var (
+	watchlistMu sync.RWMutex
+	watchlist   = make(map[string]AccountInfo)
 )
 
 func main() {
@@ -27,8 +33,9 @@ func main() {
 	defer cancel()
 
 	e := echo.New()
-	go func() {
+	e.PUT("/watchlist/:address", addToWatchlist)
 
+	go func() {
 		e.Logger.Fatal(e.Start(fmt.Sprintf(":%s", os.Getenv("PORT"))))
 	}()
 

@@ -3,11 +3,13 @@ module algorand-watchdog
 go 1.24.5
 
 require (
+	github.com/algorand/go-algorand-sdk v1.24.0
 	github.com/joho/godotenv v1.5.1
 	github.com/labstack/echo/v4 v4.13.4
 )
 
 require (
+	github.com/algorand/go-codec/codec v1.1.8 // indirect
 	github.com/labstack/gommon v0.4.2 // indirect
 	github.com/mattn/go-colorable v0.1.14 // indirect
 	github.com/mattn/go-isatty v0.0.20 // indirect

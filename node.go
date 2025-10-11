@@ -24,27 +24,27 @@ var httpClient = &http.Client{
 }
 
 type AccountResponse struct {
-	Account Account `json:"account"`
+	AccountInfo AccountInfo `json:"account"`
 }
 
-type Account struct {
+type AccountInfo struct {
 	Amount          uint32 `json:"amount"`
 	SpendableAmount uint32 `json:"amount-without-pending-rewards"`
 }
 
-func getAccountInformation(ctx context.Context, address string) (Account, error) {
+func getAccountInformation(ctx context.Context, address string) (AccountInfo, error) {
 	accountBytes, err := getRequestWithRetry(ctx, fmt.Sprintf("/v2/accounts/%s", address))
 	if err != nil {
-		return Account{}, err
+		return AccountInfo{}, err
 	}
 
 	accountPayload := AccountResponse{}
 	err = json.NewDecoder(bytes.NewBuffer(accountBytes)).Decode(&accountPayload)
 	if err != nil {
-		return Account{}, err
+		return AccountInfo{}, err
 	}
 
-	return accountPayload.Account, nil
+	return accountPayload.AccountInfo, nil
 }
 
 func getRequestWithRetry(ctx context.Context, path string) ([]byte, error) {
