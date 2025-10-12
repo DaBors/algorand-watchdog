@@ -2,7 +2,6 @@ package main
 
 import (
 	"context"
-	"fmt"
 	"log"
 	"os"
 	"os/signal"
@@ -15,7 +14,7 @@ import (
 
 var (
 	watchlistMu sync.RWMutex
-	watchlist   = make(map[string]AccountInfo)
+	watchlist   = make(map[string]*AccountInfo)
 )
 
 func main() {
