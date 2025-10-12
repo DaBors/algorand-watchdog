@@ -1,0 +1,155 @@
+## Algorand Account Watchdog
+
+A minimal REST service that lets you watch Algorand account addresses and logs a notification whenever a watched account's balance changes. Uses Algonode's public API on testnet by default.
+
+### Features
+- **Add address to watchlist**: `PUT /watchlist/:address`
+- **List watchlist and states**: `GET /watchlist`
+- **Periodic checks**: Polls every 60 seconds (configurable) and updates state
+- **Change notifications**: Logs when `amount` or `amount-without-pending-rewards` changes
+- **Robust HTTP client**: Keep-alive and retry with exponential backoff
+
+### Tech stack
+- **Language**: Go
+- **Web framework**: `github.com/labstack/echo/v4`
+- **Algorand SDK (for validation)**: `github.com/algorand/go-algorand-sdk`
+- **Env loader**: `github.com/joho/godotenv`
+
+---
+
+## Quick start
+
+### Prerequisites
+- Go (as declared in `go.mod`)
+
+### Configure
+Create a `.env` file in the project root:
+
+```bash
+NODE_URL=https://testnet-idx.4160.nodely.dev
+# Optional
+PORT=8080
+WATCH_INTERVAL_SECONDS=60
+```
+
+- **NODE_URL**: Base URL of an Algorand node HTTP API. For testnet, you can use `https://testnet-idx.4160.nodely.dev`.
+- **PORT**: Port to expose the HTTP server. Defaults to `8080`.
+- **WATCH_INTERVAL_SECONDS**: How often to poll accounts. Defaults to `60`.
+
+### Run
+
+```bash
+go run .
+```
+
+You should see the server listening on the configured port and the background watcher starting.
+
+---
+
+## API
+
+### Add an address
+PUT `/watchlist/:address`
+
+Validates the Algorand address and adds it to the in-memory watchlist. The initial account state is fetched asynchronously; until loaded, the item appears as `pending: true` in the list.
+
+Request:
+```bash
+curl -X PUT "http://localhost:8080/watchlist/REPLACE_WITH_ADDRESS"
+```
+
+Response (201):
+```json
+{
+  "error": null,
+  "message": "Successfully created"
+}
+```
+
+If the address is already present (idempotent):
+```json
+{
+  "error": null,
+  "message": "Address already in watchlist"
+}
+```
+
+If the address is invalid (400):
+```json
+{
+  "error": "<validation error message>",
+  "message": null
+}
+```
+
+### List the watchlist
+GET `/watchlist`
+
+Returns all addresses with the latest known values. Amounts are in microAlgos (stringified).
+
+Request:
+```bash
+curl "http://localhost:8080/watchlist"
+```
+
+Response (200):
+```json
+{
+  "error": null,
+  "message": "Successful request",
+  "results": [
+    {
+      "address": "<ADDRESS>",
+      "amount": "1000000",
+      "spendableAmount": "1000000",
+      "pending": false
+    }
+  ]
+}
+```
+
+- **amount**: Account balance in microAlgos.
+- **spendableAmount**: `amount-without-pending-rewards` in microAlgos.
+- **pending**: `true` if the initial balance fetch has not completed yet.
+
+---
+
+## How it works
+
+- **In-memory store**: A process-wide map keeps `address -> AccountInfo` protected by RWMutex.
+- **Background watcher**: A goroutine ticks every `WATCH_INTERVAL_SECONDS` and fetches `GET /v2/accounts/:address` from the configured node. When a change is detected, it logs a line like:
+
+```text
+WATCHER: <ADDRESS> amount <old>-><new>, spendable <old>-><new>
+```
+
+- **Resilient networking**: All node requests go through a single `http.Client` with keep-alives and up to 5 retries with exponential backoff (capped at 5s between attempts).
+
+---
+
+## Design notes
+
+- **Validation**: Addresses are validated with the Algorand SDK before insertion.
+- **Async initialization**: After `PUT`, the initial fetch happens asynchronously to keep the endpoint fast; use `GET /watchlist` to observe when `pending` becomes `false`.
+- **Configurability**: Interval and port are configurable via env; node URL is required.
+- **Simplicity**: No persistence—state resets on process restart.
+
+---
+
+## Limitations and possible extensions
+
+- Remove address endpoint not implemented.
+- No persistence or replication; single-process memory only.
+- No health endpoint or metrics.
+- No pagination or filtering on the list endpoint.
+- Optional: convert microAlgos to ALGOs for display; add rate limiting; Dockerfile; unit tests around watcher logic and node client.
+
+---
+
+## Testing tips
+
+1. Pick one or more testnet addresses (fund via a testnet faucet if needed).
+2. `PUT` them into the watchlist.
+3. Transfer some testnet ALGOs to/from the watched addresses.
+4. Watch the service logs for change notifications and confirm the values via `GET /watchlist`.
+
