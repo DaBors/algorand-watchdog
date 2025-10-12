@@ -44,6 +44,8 @@ func main() {
 		e.Logger.Fatal(e.Start(":" + port))
 	}()
 
+	go watcher(ctx)
+
 	<-ctx.Done()
 	if err := e.Shutdown(ctx); err != nil {
 		e.Logger.Fatal(err)
