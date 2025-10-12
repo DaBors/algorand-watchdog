@@ -32,6 +32,7 @@ func main() {
 	defer cancel()
 
 	e := echo.New()
+	e.GET("/watchlist", listWatchlist)
 	e.PUT("/watchlist/:address", addToWatchlist)
 
 	port := os.Getenv("PORT")

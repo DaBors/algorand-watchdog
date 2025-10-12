@@ -11,8 +11,17 @@ import (
 	"github.com/labstack/echo/v4"
 )
 
-type AddAddressReq struct {
-	Address string `json:"address"`
+type WatchlistItem struct {
+	Address         string `json:"address"`
+	Amount          string `json:"amount"`
+	SpendableAmount string `json:"spendableAmount"`
+	Pending         bool   `json:"pending"`
+}
+
+type GetWatchlistResponse struct {
+	Error   *string         `json:"error"`
+	Message *string         `json:"message"`
+	Results []WatchlistItem `json:"results"`
 }
 
 type Response struct {
@@ -50,4 +59,41 @@ func addToWatchlist(c echo.Context) error {
 
 	msg := "Successfully created"
 	return c.JSON(http.StatusCreated, Response{Error: nil, Message: &msg})
+}
+
+func listWatchlist(c echo.Context) error {
+	watchlistMu.RLock()
+	defer watchlistMu.RUnlock()
+
+	addresses := make([]string, 0, len(watchlist))
+	for addr := range watchlist {
+		addresses = append(addresses, addr)
+	}
+	sort.Strings(addresses)
+
+	items := make([]WatchlistItem, 0, len(watchlist))
+	for _, addr := range addresses {
+		info := watchlist[addr]
+		amount := "0"
+		spendable := "0"
+		pending := true
+		if info != nil {
+			amount = strconv.FormatUint(info.Amount, 10)
+			spendable = strconv.FormatUint(info.SpendableAmount, 10)
+			pending = false
+		}
+		items = append(items, WatchlistItem{
+			Address:         addr,
+			Amount:          amount,
+			SpendableAmount: spendable,
+			Pending:         pending,
+		})
+	}
+
+	msg := "Successful request"
+	return c.JSON(http.StatusOK, GetWatchlistResponse{
+		Error:   nil,
+		Message: &msg,
+		Results: items,
+	})
 }
