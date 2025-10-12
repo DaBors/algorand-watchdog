@@ -28,8 +28,8 @@ type AccountResponse struct {
 }
 
 type AccountInfo struct {
-	Amount          uint32 `json:"amount"`
-	SpendableAmount uint32 `json:"amount-without-pending-rewards"`
+	Amount          uint64 `json:"amount"`
+	SpendableAmount uint64 `json:"amount-without-pending-rewards"`
 }
 
 func getAccountInformation(ctx context.Context, address string) (AccountInfo, error) {
