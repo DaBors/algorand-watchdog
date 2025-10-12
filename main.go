@@ -35,8 +35,13 @@ func main() {
 	e := echo.New()
 	e.PUT("/watchlist/:address", addToWatchlist)
 
+	port := os.Getenv("PORT")
+	if port == "" {
+		port = "8080"
+	}
+
 	go func() {
-		e.Logger.Fatal(e.Start(fmt.Sprintf(":%s", os.Getenv("PORT"))))
+		e.Logger.Fatal(e.Start(":" + port))
 	}()
 
 	<-ctx.Done()
