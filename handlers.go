@@ -39,14 +39,15 @@ func addToWatchlist(c echo.Context) error {
 	}
 
 	watchlistMu.Lock()
+	defer watchlistMu.Unlock()
 	if _, ok := watchlist[address]; ok {
 		msg := "Address already in watchlist"
 		return c.JSON(http.StatusOK, Response{Error: nil, Message: &msg})
 	}
 
 	watchlist[address] = nil
-	watchlistMu.Unlock()
 
+	// offloading the initial info fetching to a routine so we don't hold the network call
 	go func(addr string) {
 		ctx, cancel := context.WithTimeout(context.Background(), 15*time.Second)
 		defer cancel()
