@@ -3,10 +3,12 @@ package main
 import (
 	"context"
 	"log"
+	"net/http"
 	"os"
 	"os/signal"
 	"sync"
 	"syscall"
+	"time"
 
 	"github.com/joho/godotenv"
 	"github.com/labstack/echo/v4"
@@ -35,6 +37,12 @@ func main() {
 	e.GET("/watchlist", listWatchlist)
 	e.PUT("/watchlist/:address", addToWatchlist)
 	e.DELETE("/watchlist/:address", deleteFromWatchlist)
+	e.GET("/health/live", func(c echo.Context) error {
+		return c.JSON(http.StatusOK, map[string]any{
+			"status":    "alive",
+			"timestamp": time.Now().Unix(),
+		})
+	})
 
 	port := os.Getenv("PORT")
 	if port == "" {

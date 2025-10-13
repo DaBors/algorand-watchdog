@@ -1,0 +1,20 @@
+version: "3.9"
+services:
+  watchdog:
+    image: algorand-watchdog:local
+    build:
+      context: .
+      dockerfile: Dockerfile
+    ports:
+      - "8080:8080"
+    environment:
+      NODE_URL: "https://testnet-idx.4160.nodely.dev"
+      PORT: "8080"
+      WATCH_INTERVAL_SECONDS: "60"
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "wget", "--no-verbose", "--spider", "http://localhost:8080/health/live"]
+      interval: 30s
+      timeout: 3s
+      retries: 3
+      start_period: 5s
