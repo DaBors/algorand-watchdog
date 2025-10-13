@@ -102,3 +102,24 @@ func listWatchlist(c echo.Context) error {
 		Results: items,
 	})
 }
+
+func deleteFromWatchlist(c echo.Context) error {
+	address := c.Param("address")
+
+	_, err := types.DecodeAddress(address)
+	if err != nil {
+		msg := err.Error()
+		return c.JSON(http.StatusBadRequest, Response{Error: &msg})
+	}
+
+	watchlistMu.Lock()
+	defer watchlistMu.Unlock()
+	if _, ok := watchlist[address]; ok {
+		delete(watchlist, address)
+		msg := "Successful request"
+		return c.JSON(http.StatusOK, Response{Error: nil, Message: &msg})
+	}
+
+	msg := "Address not found in watchlist"
+	return c.JSON(http.StatusNotFound, Response{Error: &msg})
+}

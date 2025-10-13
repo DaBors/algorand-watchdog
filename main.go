@@ -34,6 +34,7 @@ func main() {
 	e := echo.New()
 	e.GET("/watchlist", listWatchlist)
 	e.PUT("/watchlist/:address", addToWatchlist)
+	e.DELETE("/watchlist/:address", deleteFromWatchlist)
 
 	port := os.Getenv("PORT")
 	if port == "" {
