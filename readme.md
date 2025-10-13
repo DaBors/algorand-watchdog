@@ -173,7 +173,28 @@ WATCHER: <ADDRESS> amount <old>-><new>, spendable <old>-><new>
 
 ---
 
-## Testing tips
+## Tests
+
+### Run
+```bash
+go test ./...
+```
+
+### What’s covered
+- **Handlers**: `PUT /watchlist` (validation, create, idempotent), `GET /watchlist` (pending vs loaded), `DELETE /watchlist` (success, invalid, not found).
+- **Node client**: JSON decode using an in-process HTTP server.
+- **Watcher**: Interval parsing and background state update.
+
+### How tests avoid external network
+- Use an in-process `httptest.Server` and set `NODE_URL` via `t.Setenv(...)`, so calls hit the local fake server.
+- Generate valid Algorand addresses with the SDK (`crypto.GenerateAccount().Address.String()`), avoiding hard-coded fixtures.
+- Speed up the watcher by setting `WATCH_INTERVAL_SECONDS` to a small value in tests.
+
+No `.env` is required to run tests; they set required env vars themselves.
+
+---
+
+## Manual testing tips
 
 1. Pick one or more testnet addresses (fund via a testnet faucet if needed).
 2. `PUT` them into the watchlist.
