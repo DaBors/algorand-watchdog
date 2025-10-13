@@ -64,17 +64,21 @@ func addToWatchlist(c echo.Context) error {
 
 func listWatchlist(c echo.Context) error {
 	watchlistMu.RLock()
-	defer watchlistMu.RUnlock()
+	snapshot := make(map[string]*AccountInfo, len(watchlist))
+	for addr, info := range watchlist {
+		snapshot[addr] = info
+	}
+	watchlistMu.RUnlock()
 
-	addresses := make([]string, 0, len(watchlist))
-	for addr := range watchlist {
+	addresses := make([]string, 0, len(snapshot))
+	for addr := range snapshot {
 		addresses = append(addresses, addr)
 	}
 	sort.Strings(addresses)
 
-	items := make([]WatchlistItem, 0, len(watchlist))
+	items := make([]WatchlistItem, 0, len(addresses))
 	for _, addr := range addresses {
-		info := watchlist[addr]
+		info := snapshot[addr]
 		amount := "0"
 		spendable := "0"
 		pending := true
