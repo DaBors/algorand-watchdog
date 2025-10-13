@@ -20,7 +20,7 @@ var (
 func main() {
 	err := godotenv.Load()
 	if err != nil {
-		log.Fatalf("Error loading .env file: %v", err)
+		log.Println("No .env found; reading from environment")
 	}
 
 	nodeUrl := os.Getenv("NODE_URL")
