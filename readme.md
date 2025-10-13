@@ -112,6 +112,33 @@ Response (200):
 - **spendableAmount**: `amount-without-pending-rewards` in microAlgos.
 - **pending**: `true` if the initial balance fetch has not completed yet.
 
+
+### Remove an address
+DELETE `/watchlist/:address`
+
+Removes the address from the watchlist.
+
+Request:
+```bash
+curl -X DELETE "http://localhost:8080/watchlist/REPLACE_WITH_ADDRESS"
+```
+
+Response (200):
+```json
+{
+  "error": null,
+  "message": "Successful request"
+}
+```
+
+If the address is not found (404):
+```json
+{
+  "error": "Address not found in watchlist",
+  "message": null
+}
+```
+
 ---
 
 ## How it works
