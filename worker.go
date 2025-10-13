@@ -30,15 +30,15 @@ func watcher(ctx context.Context) {
 		case <-ticker.C:
 			// create a read copy of the watchlist so we don't block the write lock on network requests
 			watchlistMu.RLock()
-			watchlistCopy := make(map[string]*AccountInfo, len(watchlist))
+			snapshot := make(map[string]*AccountInfo, len(watchlist))
 			for address, info := range watchlist {
-				watchlistCopy[address] = info
+				snapshot[address] = info
 			}
 			watchlistMu.RUnlock()
 
 			// iterate over the watchlist and check the balance of each account
 			changes := make(map[string]AccountInfo)
-			for address, currentInfo := range watchlistCopy {
+			for address, currentInfo := range snapshot {
 				newInfo, err := getAccountInformation(ctx, address)
 				if err != nil {
 					log.Println(fmt.Sprintf("Couldn't fetch latest info on address: %s", address), err.Error())
@@ -60,7 +60,8 @@ func watcher(ctx context.Context) {
 
 			watchlistMu.Lock()
 			for address, newInfo := range changes {
-				watchlist[address] = &newInfo
+				v := newInfo
+				watchlist[address] = &v
 			}
 			watchlistMu.Unlock()
 
