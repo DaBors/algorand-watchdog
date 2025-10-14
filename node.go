@@ -82,7 +82,7 @@ func getRequestWithRetry(ctx context.Context, path string) ([]byte, error) {
 		}
 
 		if resp.StatusCode != http.StatusOK {
-			lastErr = fmt.Errorf("rpc: Non 200 status code: %d", resp.StatusCode)
+			lastErr = fmt.Errorf("rpc: Non 200 status code: %d body=%q", resp.StatusCode, string(respBodyBytes))
 			continue
 		}
 
