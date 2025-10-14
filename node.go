@@ -23,10 +23,6 @@ var httpClient = &http.Client{
 	Timeout: 30 * time.Second, // Request timeout
 }
 
-type AccountResponse struct {
-	AccountInfo AccountInfo `json:"account"`
-}
-
 type AccountInfo struct {
 	Amount          uint64 `json:"amount"`
 	SpendableAmount uint64 `json:"amount-without-pending-rewards"`
@@ -38,13 +34,13 @@ func getAccountInformation(ctx context.Context, address string) (AccountInfo, er
 		return AccountInfo{}, err
 	}
 
-	accountPayload := AccountResponse{}
-	err = json.NewDecoder(bytes.NewBuffer(accountBytes)).Decode(&accountPayload)
+	accountInfo := AccountInfo{}
+	err = json.NewDecoder(bytes.NewBuffer(accountBytes)).Decode(&accountInfo)
 	if err != nil {
 		return AccountInfo{}, err
 	}
 
-	return accountPayload.AccountInfo, nil
+	return accountInfo, nil
 }
 
 func getRequestWithRetry(ctx context.Context, path string) ([]byte, error) {

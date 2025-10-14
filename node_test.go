@@ -13,10 +13,8 @@ func TestGetAccountInformation_Decode(t *testing.T) {
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Type", "application/json")
 		json.NewEncoder(w).Encode(map[string]any{
-			"account": map[string]any{
-				"amount":                         42,
-				"amount-without-pending-rewards": 40,
-			},
+			"amount":                         42,
+			"amount-without-pending-rewards": 40,
 		})
 	}))
 	defer server.Close()

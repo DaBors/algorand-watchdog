@@ -44,10 +44,8 @@ func TestPutWatchlist_CreatedAndIdempotent(t *testing.T) {
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Type", "application/json")
 		json.NewEncoder(w).Encode(map[string]any{
-			"account": map[string]any{
-				"amount":                         1,
-				"amount-without-pending-rewards": 1,
-			},
+			"amount":                         1,
+			"amount-without-pending-rewards": 1,
 		})
 	}))
 	defer server.Close()
