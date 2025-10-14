@@ -50,6 +50,8 @@ func TestPutWatchlist_CreatedAndIdempotent(t *testing.T) {
 	}))
 	defer server.Close()
 
+	t.Setenv("NODE_URL", server.URL)
+
 	watchlistMu.Lock()
 	watchlist = make(map[string]*AccountInfo)
 	watchlistMu.Unlock()
