@@ -2,6 +2,7 @@ package main
 
 import (
 	"context"
+	"log"
 	"net/http"
 	"sort"
 	"strconv"
@@ -55,6 +56,8 @@ func addToWatchlist(c echo.Context) error {
 			watchlistMu.Lock()
 			watchlist[addr] = &info
 			watchlistMu.Unlock()
+		} else {
+			log.Printf("Initial fetch of account information for address %s failed: %v", addr, err)
 		}
 	}(address)
 
