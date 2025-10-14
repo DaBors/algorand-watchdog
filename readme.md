@@ -1,6 +1,6 @@
 ## Algorand Account Watchdog
 
-A minimal REST service that lets you watch Algorand account addresses and logs a notification whenever a watched account's balance changes. Uses Algonode's public API on testnet by default.
+A minimal REST service that lets you watch Algorand account addresses and logs a notification whenever a watched account's balance changes.
 
 ### Features
 - **Add address to watchlist**: `PUT /watchlist/:address`
@@ -40,6 +40,13 @@ WATCH_INTERVAL_SECONDS=60
 
 ```bash
 go run .
+```
+
+### Run with Docker
+No `.env` is required to run with Docker.
+
+```bash
+docker compose up --build
 ```
 
 You should see the server listening on the configured port and the background watcher starting.
@@ -85,7 +92,7 @@ If the address is invalid (400):
 ### List the watchlist
 GET `/watchlist`
 
-Returns all addresses with the latest known values. Amounts are in microAlgos (stringified).
+Returns all addresses with the latest known values. Amounts are in microAlgos (stringified), ordered by address lexicographically.
 
 Request:
 ```bash
@@ -139,6 +146,24 @@ If the address is not found (404):
 }
 ```
 
+### Health
+GET `/health/live`
+
+Returns a 200 status code if the service is running.
+
+Request:
+```bash
+curl "http://localhost:8080/health/live"
+```
+
+Response (200):
+```json
+{
+  "status": "alive",
+  "timestamp": <unix timestamp>
+}
+```
+
 ---
 
 ## How it works
@@ -165,11 +190,14 @@ WATCHER: <ADDRESS> amount <old>-><new>, spendable <old>-><new>
 
 ## Limitations and possible extensions
 
-- Remove address endpoint not implemented.
+- Balance check is O(n) in the number of addresses in the watchlist, which can be a problem if the watchlist is large for node/network constraints. A possible solution is to fetch all the transactions that have happened
+since the last balance check and:
+  - Easier option, with less rpc calls: fetch only the balance of the addresses that have changed since the last balance check.
+  - Harder option, with least amount of rpc calls: calculate the balance changes from the transactions
+  - This will lower the number of node calls to only the amount of blocks that have been mined since the last balance check.
+- Algorand nodes support msgpack responses, which are smaller and faster to decode than JSON. For high-frequency polling or large watchlists, switching to MsgPack would further reduce bandwidth and parsing overhead.
 - No persistence or replication; single-process memory only.
-- No health endpoint or metrics.
 - No pagination or filtering on the list endpoint.
-- Optional: convert microAlgos to ALGOs for display; add rate limiting; Dockerfile; unit tests around watcher logic and node client.
 
 ---
 
@@ -200,4 +228,3 @@ No `.env` is required to run tests; they set required env vars themselves.
 2. `PUT` them into the watchlist.
 3. Transfer some testnet ALGOs to/from the watched addresses.
 4. Watch the service logs for change notifications and confirm the values via `GET /watchlist`.
-
