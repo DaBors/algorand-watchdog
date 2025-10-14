@@ -26,13 +26,13 @@ A minimal REST service that lets you watch Algorand account addresses and logs a
 Create a `.env` file in the project root:
 
 ```bash
-NODE_URL=https://testnet-idx.4160.nodely.dev
+NODE_URL=https://testnet-api.4160.nodely.dev
 # Optional
 PORT=8080
 WATCH_INTERVAL_SECONDS=60
 ```
 
-- **NODE_URL**: Base URL of an Algorand node HTTP API. For testnet, you can use `https://testnet-idx.4160.nodely.dev`.
+- **NODE_URL**: Base URL of an Algorand node HTTP API. For testnet, you can use `https://testnet-api.4160.nodely.dev`.
 - **PORT**: Port to expose the HTTP server. Defaults to `8080`.
 - **WATCH_INTERVAL_SECONDS**: How often to poll accounts. Defaults to `60`.
 
@@ -172,7 +172,7 @@ Response (200):
 - **Background watcher**: A goroutine ticks every `WATCH_INTERVAL_SECONDS` and fetches `GET /v2/accounts/:address` from the configured node. When a change is detected, it logs a line like:
 
 ```text
-WATCHER: <ADDRESS> amount <old>-><new>, spendable <old>-><new>
+{"address":"<ADDR>","oldAmount":123,"newAmount":456,"oldSpendableAmount":100,"newSpendableAmount":430,"delta":333,"spendableDelta":330,"ts":<unix>}
 ```
 
 - **Resilient networking**: All node requests go through a single `http.Client` with keep-alives and up to 5 retries with exponential backoff (capped at 5s between attempts).
