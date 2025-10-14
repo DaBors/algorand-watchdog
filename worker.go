@@ -2,12 +2,24 @@ package main
 
 import (
 	"context"
+	"encoding/json"
 	"fmt"
 	"log"
 	"os"
 	"strconv"
 	"time"
 )
+
+type ChangeLog struct {
+	Address            string `json:"address"`
+	OldAmount          uint64 `json:"oldAmount"`
+	NewAmount          uint64 `json:"newAmount"`
+	OldSpendableAmount uint64 `json:"oldSpendableAmount"`
+	NewSpendableAmount uint64 `json:"newSpendableAmount"`
+	Delta              int64  `json:"delta"`
+	SpendableDelta     int64  `json:"spendableDelta"`
+	Timestamp          int64  `json:"ts"`
+}
 
 func watchInterval() time.Duration {
 	if str := os.Getenv("WATCH_INTERVAL_SECONDS"); str != "" {
@@ -47,9 +59,24 @@ func watcher(ctx context.Context) {
 
 				if currentInfo == nil || currentInfo.Amount != newInfo.Amount || currentInfo.SpendableAmount != newInfo.SpendableAmount {
 					if currentInfo != nil {
-						log.Printf("WATCHER: %s amount %d->%d, spendable %d->%d",
-							address, currentInfo.Amount, newInfo.Amount, currentInfo.SpendableAmount, newInfo.SpendableAmount)
+						changeLog := ChangeLog{
+							Address:            address,
+							OldAmount:          currentInfo.Amount,
+							NewAmount:          newInfo.Amount,
+							OldSpendableAmount: currentInfo.SpendableAmount,
+							NewSpendableAmount: newInfo.SpendableAmount,
+							Delta:              int64(newInfo.Amount) - int64(currentInfo.Amount),
+							SpendableDelta:     int64(newInfo.SpendableAmount) - int64(currentInfo.SpendableAmount),
+							Timestamp:          time.Now().Unix(),
+						}
+						bytes, err := json.Marshal(changeLog)
+						if err != nil {
+							log.Printf("WATCHER: marshal error: %v", err)
+						} else {
+							log.Println(string(bytes))
+						}
 					}
+
 					changes[address] = newInfo
 				}
 			}
